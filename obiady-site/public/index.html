@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Odwołanie obiadów</title>
+<meta name="theme-color" content="#d4372a">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly, calm, practical — a tool a parent uses in 10 seconds
+   IDEA: a school canteen lunch ticket you tear off
+   PICTURE: the working tool itself under a tomato-red band with a plate drawing
+   COLOUR and TYPE: tomato red dominant, white ground, sunny yellow for the chosen dates; Baloo 2 + Nunito
+   LAYOUT: one calm column, max 720px, big buttons stacked on phones */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#141518);--ink:light-dark(#1b1c20,#f1efe9);--mute:light-dark(#5d5f66,#a6a8ae);
+--red:light-dark(#d4372a,#e8574a);--redink:#fff;--soft:light-dark(#fdeeec,#2a1d1c);
+--line:light-dark(#e4e0da,#30323a);--card:light-dark(#fff,#1c1e23);--sun:light-dark(#ffd24d,#e8b62c);--sunsoft:light-dark(#fff3c4,#3a3218)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+.top{background:var(--red);color:var(--redink);padding:clamp(24px,4vw,44px) max(5vw,16px) clamp(44px,6vw,70px)}
+.top .in{max-width:720px;margin:auto;display:flex;gap:20px;align-items:center;justify-content:space-between}
+.top h1{font-size:clamp(32px,6vw,48px);font-weight:800}
+.top p{margin:6px 0 0;opacity:.92}
+.top svg{width:clamp(90px,18vw,140px);flex:none}
+main{max-width:720px;margin:-34px auto 40px;padding:0 max(4vw,14px)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:clamp(18px,4vw,30px);box-shadow:0 10px 30px -18px rgba(0,0,0,.35);margin-bottom:18px}
+h2{font-size:26px;margin-bottom:6px}
+.hint{color:var(--mute);margin:0 0 18px;font-size:15px}
+label{display:block;font-weight:700;font-size:15px;margin:14px 0 6px}
+input{width:100%;font:inherit;font-size:16px;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);min-height:48px}
+input:focus,button:focus-visible,a:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 14px}
+.sep{border:0;border-top:1px dashed var(--line);margin:22px 0 4px}
+.err{color:var(--red);font-weight:700;min-height:1.5em;margin:12px 0 0}
+button,.btn{font:inherit;font-weight:700;border:0;border-radius:14px;cursor:pointer;min-height:48px;padding:12px 18px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.primary{background:var(--red);color:#fff}
+.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.wide{width:100%;margin-top:18px}
+.who{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.who b{font-size:20px;font-family:"Baloo 2",sans-serif}
+.who small{display:block;color:var(--mute)}
+.acts{display:grid;gap:12px;margin-top:20px}
+.act{display:flex;align-items:center;justify-content:flex-start;gap:16px;text-align:left;background:var(--soft);color:var(--ink);border:2px solid transparent;border-radius:18px;padding:16px 18px;min-height:76px;width:100%}
+.act:hover{border-color:var(--red)}
+.act.on{border-color:var(--red);background:var(--card)}
+.act .ic{font-style:normal;width:46px;height:46px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font-family:"Baloo 2";font-size:20px;flex:none}
+.act span{display:block;font-weight:400;color:var(--mute);font-size:14px}
+.act strong{font-size:18px}
+#cal{display:none;margin-top:14px;border:1.5px solid var(--line);border-radius:18px;padding:16px}
+#cal.open{display:block}
+.calh{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.calh b{font-family:"Baloo 2";font-size:20px;text-transform:capitalize}
+.calh button{width:44px;padding:0;background:var(--soft);color:var(--ink)}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
+.days .dn{font-size:13px;color:var(--mute);font-weight:700;padding:4px 0}
+.days button{min-height:44px;padding:0;border-radius:10px;background:transparent;color:var(--ink);font-weight:600}
+.days button:hover:not(:disabled){background:var(--soft)}
+.days button:disabled{opacity:.3;cursor:default}
+.days button.we{color:var(--mute)}
+.days button.in{background:var(--sunsoft);border-radius:0}
+.days button.s,.days button.e{background:var(--sun);color:#1b1c20;border-radius:10px}
+.days button.today{box-shadow:inset 0 0 0 2px var(--red)}
+.rng{margin:12px 0 0;font-weight:700}
+.rng.empty{color:var(--mute);font-weight:400}
+.ticket{position:relative;border:2px dashed var(--red);border-radius:18px;padding:20px;background:var(--card)}
+.row{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:8px;padding:6px 0;border-bottom:1px solid var(--line);font-size:15px}
+.row span{color:var(--mute)}
+.row b{overflow-wrap:anywhere}
+pre{white-space:pre-wrap;font:inherit;margin:14px 0 0;line-height:1.6}
+.warn{background:var(--sunsoft);border-radius:12px;padding:10px 14px;margin:0 0 14px;font-weight:600;display:none}
+.send{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:18px}
+.note{font-size:14px;color:var(--mute);margin:14px 0 0}
+.foot{text-align:center;color:var(--mute);font-size:13px;margin-top:26px}
+[hidden]{display:none!important}
+.fld{position:relative}
+.tip{position:absolute;right:0;bottom:calc(100% - 4px);z-index:5;background:var(--ink);color:var(--bg);border-radius:12px;padding:8px 8px 8px 12px;display:flex;align-items:center;gap:8px;font-size:14px;box-shadow:0 10px 24px -10px rgba(0,0,0,.5);max-width:100%}
+.tip::after{content:"";position:absolute;right:24px;top:100%;border:7px solid transparent;border-top-color:var(--ink)}
+.tip b{overflow-wrap:anywhere}
+.tip button{min-height:36px;padding:6px 12px;border-radius:9px;font-size:14px;background:var(--sun);color:#1b1c20;flex:none}
+.tip button.alt{background:transparent;color:var(--bg);border:1px solid currentColor}
+.inst{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--sunsoft);border-radius:16px;padding:14px 16px;margin-bottom:18px}
+.inst p{margin:0;font-size:15px}
+.hist{list-style:none;margin:0;padding:0}
+.hist li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+.hist li span{color:var(--mute);white-space:nowrap}
+.hist .none{color:var(--mute)}
+.hh{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.hh button{min-height:40px;padding:6px 12px;font-size:14px}
+@media(max-width:600px){.grid2,.send{grid-template-columns:minmax(0,1fr)}.top svg{width:84px}}
+@media(prefers-reduced-motion:no-preference){.pop{animation:pop .35s ease-out}@keyframes pop{from{opacity:0;transform:translateY(10px)}}}
+
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--soft);padding:5px;border-radius:14px;margin:4px 0 6px}
+.tabs button{background:transparent;color:var(--ink);min-height:44px}
+.tabs button.on{background:var(--card);box-shadow:0 2px 8px -4px rgba(0,0,0,.3)}
+.ok{color:light-dark(#1d7a3a,#6fd08f);font-weight:700;min-height:1.5em;margin:12px 0 0}
+.link{background:none;border:0;color:var(--red);font-weight:700;padding:0;min-height:44px;text-decoration:underline;cursor:pointer}
+.acct{max-width:720px;margin:0 auto 10px;padding:0 max(4vw,14px);display:flex;justify-content:flex-end;align-items:center;gap:10px;font-size:14px;color:var(--mute);flex-wrap:wrap}
+.acct button{min-height:40px;padding:6px 12px;font-size:14px}
+.demo{background:var(--sunsoft);border-radius:12px;padding:10px 14px;font-size:14px;margin:0 0 14px}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <div><h1>Odwołanie obiadów</h1><p>Jedno kliknięcie — i stołówka wie, że dziecko nie je obiadu.</p></div>
+  <svg viewBox="0 0 140 120" aria-hidden="true">
+    <ellipse cx="70" cy="104" rx="52" ry="8" fill="#000" opacity=".18"/>
+    <circle cx="70" cy="60" r="46" fill="#fff"/><circle cx="70" cy="60" r="33" fill="none" stroke="#f3d3cf" stroke-width="4"/>
+    <rect x="8" y="22" width="6" height="70" rx="3" fill="#fff"/><path d="M4 22v20a7 7 0 0 0 14 0V22" fill="none" stroke="#fff" stroke-width="4"/>
+    <path d="M128 22c-8 6-10 22-6 34h6v36" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/>
+    <path d="M56 46l28 28M84 46L56 74" stroke="#d4372a" stroke-width="9" stroke-linecap="round"/>
+  </svg>
+</div></header>
+
+<main>
+<!-- LOGOWANIE -->
+<section class="card pop" id="auth" hidden>
+  <h2 id="authH">Zaloguj się</h2>
+  <p class="hint" id="authHint">Wpisz swój login i hasło — dane dziecka pojawią się same, na każdym urządzeniu.</p>
+  <div class="tabs">
+    <button type="button" class="on" id="tLogin">Logowanie</button>
+    <button type="button" id="tReg">Nowe konto</button>
+  </div>
+  <form id="af" novalidate>
+    <label for="lu">Login</label><input id="lu" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="np. anna.kowalska">
+    <label for="lp">Hasło</label><input id="lp" type="password" autocomplete="current-password" placeholder="min. 6 znaków">
+    <div id="lp2w" hidden><label for="lp2">Powtórz hasło</label><input id="lp2" type="password" autocomplete="new-password"></div>
+    <p class="err" id="aerr"></p>
+    <button class="primary wide" type="submit" id="aBtn">Zaloguj się</button>
+  </form>
+</section>
+<section class="card" id="loading" hidden><p class="hint" style="margin:0">Ładowanie…</p></section>
+
+<div class="acct" id="acct" hidden><span id="acctName"></span><button class="ghost" id="logout" type="button">Wyloguj</button></div>
+
+<!-- KROK 1: dane -->
+<section class="card pop" id="setup" hidden>
+  <h2>Twoje dane</h2>
+  <p class="hint">Wpisujesz raz — zapisze się na Twoim koncie.</p>
+  <form id="f" novalidate>
+    <label for="pe">Twój e-mail</label><input id="pe" type="email" autocomplete="email" placeholder="np. anna.kowalska@gmail.com">
+    <label for="ae">E-mail do stołówki</label>
+    <div class="fld">
+      <div class="tip" id="tip" hidden><span>Stołówka: <b id="tipMail"></b></span><button type="button" id="tipCopy">Kopiuj</button><button type="button" class="alt" id="tipPut">Wstaw</button></div>
+      <input id="ae" type="email" placeholder="kliknij, aby zobaczyć adres">
+    </div>
+    <hr class="sep">
+    <label for="pn">Twoje imię i nazwisko (rodzic)</label><input id="pn" autocomplete="name" placeholder="np. Anna Kowalska">
+    <div class="grid2">
+      <div><label for="cf">Imię dziecka</label><input id="cf" placeholder="np. Jan"></div>
+      <div><label for="cl">Nazwisko dziecka</label><input id="cl" placeholder="np. Kowalski"></div>
+    </div>
+    <label for="kl">Klasa</label><input id="kl" placeholder="np. 3B">
+    <p class="err" id="err"></p>
+    <button class="primary wide" type="submit" id="saveBtn">Zapisz i przejdź dalej</button>
+  </form>
+</section>
+
+<!-- KROK 2: odwołanie -->
+<section class="card pop" id="app" hidden>
+  <div class="who">
+    <div><small>Mój pulpit · odwołujesz obiady dla</small><b id="whoName"></b><small id="whoClass"></small><small id="whoParent"></small></div>
+    <button class="ghost" id="edit" type="button">Zmień dane</button>
+  </div>
+  <div class="acts">
+    <button class="act" data-k="today" type="button"><i class="ic">1</i><div><strong>Odwołaj obiad na dziś</strong><span id="dToday"></span></div></button>
+    <button class="act" data-k="tomorrow" type="button"><i class="ic">2</i><div><strong>Odwołaj obiad na jutro</strong><span id="dTom"></span></div></button>
+    <button class="act" data-k="range" type="button"><i class="ic">3</i><div><strong>Wybierz okres</strong><span>Zaznacz w kalendarzu od kiedy do kiedy</span></div></button>
+  </div>
+  <div id="cal">
+    <div class="calh"><button type="button" id="prev" aria-label="Poprzedni miesiąc">‹</button><b id="mon"></b><button type="button" id="next" aria-label="Następny miesiąc">›</button></div>
+    <div class="days" id="days"></div>
+    <p class="rng empty" id="rng">Kliknij pierwszy dzień, potem ostatni.</p>
+    <button class="primary wide" id="rangeOk" type="button" disabled>Przygotuj wiadomość</button>
+  </div>
+</section>
+
+<!-- KROK 3: wiadomość -->
+<section class="card pop" id="out" hidden>
+  <h2>Wiadomość gotowa</h2>
+  <p class="hint">Sprawdź treść i wyślij.</p>
+  <p class="warn" id="warn"></p>
+  <div class="ticket">
+    <div class="row"><span>Od</span><b id="oFrom"></b></div>
+    <div class="row"><span>Do</span><b id="oTo"></b></div>
+    <div class="row"><span>Temat</span><b id="oSub"></b></div>
+    <pre id="oBody"></pre>
+  </div>
+  <div class="send">
+    <a class="btn primary" id="gm" target="_blank" rel="noopener">Wyślij przez Gmail</a>
+    <a class="btn ghost" id="mt">Program pocztowy</a>
+    <button class="ghost" id="cp" type="button">Kopiuj treść</button>
+  </div>
+  <p class="note">Wiadomość otworzy się w Twojej poczcie — wystarczy kliknąć „Wyślij”. Odpowiedź od szkoły przyjdzie na Twój e-mail.</p>
+</section>
+
+<section class="card" id="histCard" hidden>
+  <div class="hh"><h2>Ostatnie odwołania</h2><button class="ghost" id="histClr" type="button">Wyczyść</button></div>
+  <ul class="hist" id="hist"></ul>
+</section>
+
+<p class="foot">Wersja próbna · dane konta zapisane na serwerze strony</p>
+</main>
+
+<script>
+{
+/* Adres stołówki pokazywany w podpowiedzi */
+const SCHOOL_EMAIL='intendent@sp23wroc.pl';
+
+const $=s=>document.querySelector(s);
+const MONTHS=['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
+const DAYN=['niedziela','poniedziałek','wtorek','środa','czwartek','piątek','sobota'];
+const pad=n=>String(n).padStart(2,'0');
+const fmt=d=>`${pad(d.getDate())}.${pad(d.getMonth()+1)}.${d.getFullYear()}`;
+const stamp=d=>`${fmt(d)} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+const day0=d=>{const x=new Date(d);x.setHours(0,0,0,0);return x};
+const same=(a,b)=>a&&b&&a.getTime()===b.getTime();
+const isWe=d=>d.getDay()===0||d.getDay()===6;
+const okMail=v=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+const F=['pe','ae','pn','cf','cl','kl'];
+const SECTIONS=['auth','loading','setup','app','out','histCard'];
+const show=(...ids)=>SECTIONS.forEach(id=>$('#'+id).hidden=!ids.includes(id));
+
+let data=null,hist=[],last=null;
+const today=day0(new Date());
+const tomorrow=day0(new Date(today.getFullYear(),today.getMonth(),today.getDate()+1));
+let vy=today.getFullYear(),vm=today.getMonth(),rs=null,re=null;
+
+/* ---------- konto (serwer Netlify) ---------- */
+const TKEY='obiady-token',CKEY='obiady-cache';
+let token=null,login=null;
+try{token=localStorage.getItem(TKEY)}catch(e){}
+const ERR={login_format:'Login: 3–30 znaków — małe litery, cyfry, kropka, myślnik lub podkreślnik.',pw_short:'Hasło musi mieć min. 6 znaków.',taken:'Ten login jest już zajęty — wybierz inny.',bad_login:'Nieprawidłowy login lub hasło.',net:'Brak połączenia z serwerem. Spróbuj ponownie.'};
+const msg=e=>ERR[e.code]||ERR.net;
+async function api(action,payload={}){
+  let r,j={};
+  try{r=await fetch('/api',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action,token,...payload})})}
+  catch(e){const x=new Error('net');x.code='net';throw x}
+  try{j=await r.json()}catch(e){}
+  if(!r.ok){const x=new Error(j.error||'net');x.code=j.error||'net';throw x}
+  return j;
+}
+function cache(){try{localStorage.setItem(CKEY,JSON.stringify({login,data,hist}))}catch(e){}}
+function signedIn(j){
+  if(j.token){token=j.token;try{localStorage.setItem(TKEY,token)}catch(e){}}
+  login=j.login;data=j.profile||null;hist=j.hist||[];cache();
+  $('#acct').hidden=false;$('#acctName').textContent='Zalogowano: '+login;
+  if(data&&F.every(k=>data[k]))showApp();else showSetup();
+}
+function signedOut(){
+  token=null;login=null;data=null;hist=[];
+  try{localStorage.removeItem(TKEY);localStorage.removeItem(CKEY)}catch(e){}
+  $('#acct').hidden=true;setMode('login');show('auth');
+}
+function pushHist(what){
+  hist.unshift({what,at:Date.now()});hist=hist.slice(0,30);drawHist();cache();
+  api('hist',{what}).catch(()=>{});
+}
+function clearHist(){hist=[];drawHist();cache();api('clearHist').catch(()=>{})}
+
+let mode='login';
+function setMode(m){
+  mode=m;$('#tLogin').classList.toggle('on',m==='login');$('#tReg').classList.toggle('on',m==='reg');
+  $('#lp2w').hidden=m!=='reg';
+  $('#authH').textContent=m==='reg'?'Załóż konto':'Zaloguj się';
+  $('#aBtn').textContent=m==='reg'?'Załóż konto':'Zaloguj się';
+  $('#authHint').textContent=m==='reg'?'Wymyśl login i hasło. Zapisz je — będą potrzebne na innym telefonie lub komputerze.':'Wpisz swój login i hasło — dane dziecka pojawią się same, na każdym urządzeniu.';
+  $('#lp').autocomplete=m==='reg'?'new-password':'current-password';
+  $('#aerr').textContent='';
+}
+$('#tLogin').addEventListener('click',()=>setMode('login'));
+$('#tReg').addEventListener('click',()=>setMode('reg'));
+$('#af').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const u=$('#lu').value.trim().toLowerCase(),p=$('#lp').value;let er='';
+  if(!/^[a-z0-9._-]{3,30}$/.test(u))er=ERR.login_format;
+  else if(p.length<6)er=ERR.pw_short;
+  else if(mode==='reg'&&p!==$('#lp2').value)er='Hasła nie są takie same.';
+  $('#aerr').textContent=er;if(er)return;
+  $('#aBtn').disabled=true;
+  try{signedIn(await api(mode==='reg'?'register':'login',{login:u,password:p}));$('#lp').value='';$('#lp2').value=''}
+  catch(err){$('#aerr').textContent=msg(err)}
+  $('#aBtn').disabled=false;
+});
+$('#logout').addEventListener('click',signedOut);
+
+/* ---------- dane ---------- */
+function showSetup(){
+  F.forEach(k=>{$('#'+k).value=data?.[k]||''});
+  show('setup');
+}
+function showApp(){
+  $('#whoName').textContent=`${data.cf} ${data.cl}`;
+  $('#whoClass').textContent=`Klasa ${data.kl} · do: ${data.ae}`;
+  $('#whoParent').textContent=`Rodzic: ${data.pn} · ${data.pe}`;
+  $('#dToday').textContent=`${DAYN[today.getDay()]}, ${fmt(today)}`;
+  $('#dTom').textContent=`${DAYN[tomorrow.getDay()]}, ${fmt(tomorrow)}`;
+  show('app','histCard');drawHist();
+}
+$('#f').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const v={};F.forEach(k=>v[k]=$('#'+k).value.trim());
+  let m='';
+  if(!okMail(v.pe))m='Wpisz poprawny swój e-mail.';
+  else if(!okMail(v.ae))m='Wpisz poprawny e-mail do stołówki.';
+  else if(!v.pn||!v.cf||!v.cl||!v.kl)m='Uzupełnij wszystkie pola.';
+  $('#err').textContent=m;if(m)return;
+  $('#saveBtn').disabled=true;
+  try{const j=await api('save',{profile:v});data=j.profile;cache();showApp()}
+  catch(err){if(err.code==='auth')signedOut();else $('#err').textContent=msg(err)}
+  $('#saveBtn').disabled=false;
+});
+$('#edit').addEventListener('click',showSetup);
+
+/* podpowiedź z adresem stołówki */
+$('#tipMail').textContent=SCHOOL_EMAIL;
+{
+  const tip=$('#tip'),ae=$('#ae');
+  ae.addEventListener('focus',()=>tip.hidden=false);
+  ae.addEventListener('blur',()=>setTimeout(()=>{if(!tip.contains(document.activeElement))tip.hidden=true},150));
+  tip.addEventListener('mousedown',e=>e.preventDefault());
+  $('#tipPut').addEventListener('click',()=>{ae.value=SCHOOL_EMAIL;tip.hidden=true});
+  $('#tipCopy').addEventListener('click',async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText(SCHOOL_EMAIL);b.textContent='Skopiowano ✓'}catch(err){ae.value=SCHOOL_EMAIL;b.textContent='Wstawiono'}setTimeout(()=>b.textContent='Kopiuj',1800)});
+}
+
+/* ---------- historia ---------- */
+function drawHist(){
+  const ul=$('#hist');ul.innerHTML='';
+  if(!hist.length){const li=document.createElement('li');li.className='none';li.textContent='Jeszcze nic nie wysłano.';ul.append(li);return}
+  hist.slice(0,10).forEach(h=>{const li=document.createElement('li'),a=document.createElement('b'),b=document.createElement('span');a.textContent=h.what;b.textContent=stamp(new Date(h.at));li.append(a,b);ul.append(li)});
+}
+$('#gm').addEventListener('click',()=>{if(last)pushHist(last)});
+$('#mt').addEventListener('click',()=>{if(last)pushHist(last)});
+$('#histClr').addEventListener('click',clearHist);
+
+/* ---------- wiadomość ---------- */
+function compose(kind){
+  const name=`${data.cf} ${data.cl}`;
+  const tail=`Imię i nazwisko: ${name}\nKlasa: ${data.kl}\n\nDziękuję i pozdrawiam.\n${data.pn}`;
+  let body,subj,warn='';
+  if(kind==='today'){
+    body=`Dzień dobry,\n\nProszę o anulowanie obiadu na dzień dzisiejszy dla mojego dziecka:\n\n${tail}`;
+    subj=`Odwołanie obiadu – ${name}, kl. ${data.kl} – ${fmt(today)}`;
+    if(isWe(today))warn=`Dziś jest ${DAYN[today.getDay()]} — w weekend obiady zwykle nie są wydawane.`;
+  }else if(kind==='tomorrow'){
+    body=`Dzień dobry,\n\nProszę o anulowanie obiadu na dzień jutrzejszy dla mojego dziecka:\n\n${tail}`;
+    subj=`Odwołanie obiadu – ${name}, kl. ${data.kl} – ${fmt(tomorrow)}`;
+    if(isWe(tomorrow))warn=`Jutro jest ${DAYN[tomorrow.getDay()]} — w weekend obiady zwykle nie są wydawane.`;
+  }else{
+    const a=rs,b=re||rs;
+    body=`Dzień dobry,\n\nProszę o anulowanie obiadów dla mojego dziecka na okres od ${fmt(a)} do ${fmt(b)}.\n\n${tail}`;
+    subj=`Odwołanie obiadów – ${name}, kl. ${data.kl} – ${fmt(a)}–${fmt(b)}`;
+  }
+  last=kind==='today'?`Obiad na ${fmt(today)}`:kind==='tomorrow'?`Obiad na ${fmt(tomorrow)}`:`Obiady ${fmt(rs)}–${fmt(re||rs)}`;
+  $('#oFrom').textContent=data.pe;$('#oTo').textContent=data.ae;
+  $('#oSub').textContent=subj;$('#oBody').textContent=body;
+  $('#warn').textContent=warn;$('#warn').style.display=warn?'block':'none';
+  const enc=encodeURIComponent;
+  $('#gm').href=`https://mail.google.com/mail/?view=cm&fs=1&to=${enc(data.ae)}&su=${enc(subj)}&body=${enc(body)}`;
+  $('#mt').href=`mailto:${data.ae}?subject=${enc(subj)}&body=${enc(body)}`;
+  $('#cp').dataset.txt=`Do: ${data.ae}\nTemat: ${subj}\n\n${body}`;
+  $('#cp').textContent='Kopiuj treść';
+  const o=$('#out');o.hidden=false;o.classList.remove('pop');void o.offsetWidth;o.classList.add('pop');
+  o.scrollIntoView({behavior:'smooth',block:'start'});
+}
+document.querySelectorAll('.act').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('.act').forEach(x=>x.classList.toggle('on',x===b));
+  const k=b.dataset.k;
+  if(k==='range'){$('#cal').classList.add('open');$('#out').hidden=true;drawCal();}
+  else{$('#cal').classList.remove('open');compose(k);}
+}));
+
+/* ---------- kalendarz ---------- */
+function drawCal(){
+  $('#mon').textContent=`${MONTHS[vm]} ${vy}`;
+  const first=new Date(vy,vm,1),n=new Date(vy,vm+1,0).getDate();
+  const lead=(first.getDay()+6)%7;
+  let h=['pn','wt','śr','cz','pt','sb','nd'].map(d=>`<div class="dn">${d}</div>`).join('');
+  h+='<div></div>'.repeat(lead);
+  for(let i=1;i<=n;i++){
+    const d=new Date(vy,vm,i),c=[];
+    if(isWe(d))c.push('we');
+    if(same(d,today))c.push('today');
+    if(same(d,rs))c.push('s');
+    if(same(d,re))c.push('e');
+    if(rs&&re&&d>rs&&d<re)c.push('in');
+    h+=`<button type="button" data-d="${i}" class="${c.join(' ')}" ${d<today?'disabled':''}>${i}</button>`;
+  }
+  $('#days').innerHTML=h;
+  const r=$('#rng');
+  if(!rs){r.textContent='Kliknij pierwszy dzień, potem ostatni.';r.classList.add('empty')}
+  else{r.classList.remove('empty');r.textContent=re?`Od ${fmt(rs)} do ${fmt(re)}`:`Od ${fmt(rs)} — kliknij ostatni dzień (lub zostaw jeden dzień)`}
+  $('#rangeOk').disabled=!rs;
+  $('#prev').disabled=vy===today.getFullYear()&&vm===today.getMonth();
+}
+$('#days').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-d]');if(!b||b.disabled)return;
+  const d=new Date(vy,vm,+b.dataset.d);
+  if(!rs||re){rs=d;re=null}
+  else if(d<rs){rs=d}
+  else if(same(d,rs)){re=null}
+  else re=d;
+  drawCal();
+});
+$('#prev').addEventListener('click',()=>{if(--vm<0){vm=11;vy--}drawCal()});
+$('#next').addEventListener('click',()=>{if(++vm>11){vm=0;vy++}drawCal()});
+$('#rangeOk').addEventListener('click',()=>{if(rs)compose('range')});
+$('#cp').addEventListener('click',async e=>{
+  const b=e.currentTarget;
+  try{await navigator.clipboard.writeText(b.dataset.txt);b.textContent='Skopiowano ✓'}
+  catch(err){b.textContent='Nie udało się — zaznacz tekst ręcznie'}
+});
+
+/* ---------- start ---------- */
+if(!token){signedOut()}
+else{
+  let c=null;try{c=JSON.parse(localStorage.getItem(CKEY))}catch(e){}
+  show('loading');
+  api('me').then(signedIn).catch(err=>{
+    if(err.code==='net'&&c&&c.data){signedIn({login:c.login,profile:c.data,hist:c.hist})}
+    else signedOut();
+  });
+}
+}
+</script>
+</body>
+</html>
