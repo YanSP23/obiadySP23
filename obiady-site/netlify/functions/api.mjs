@@ -4,7 +4,7 @@ import { getStore } from "@netlify/blobs";
 import crypto from "node:crypto";
 
 const FIELDS = ["pe", "ae", "pn", "cf", "cl", "kl"];
-const LOGIN_RE = /^[a-z0-9._-]{3,30}$/;
+const LOGIN_RE = /^[a-z0-9._@+-]{3,60}$/;
 const YEAR = 365 * 24 * 60 * 60 * 1000;
 
 const json = (obj, status = 200) =>
