@@ -6,6 +6,10 @@
 <title>Odwołanie obiadów</title>
 <meta name="theme-color" content="#d4372a">
 <link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Obiady">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
@@ -118,18 +122,17 @@ pre{white-space:pre-wrap;font:inherit;margin:14px 0 0;line-height:1.6}
 </div></header>
 
 <main>
+<div class="inst card" id="inst" hidden>
+  <p id="instTxt"><b>Zainstaluj aplikację</b> — ikona na telefonie, otwiera się jak zwykła aplikacja.</p>
+  <button class="primary" id="instBtn" type="button">Zainstaluj</button>
+</div>
 <!-- LOGOWANIE -->
 <section class="card pop" id="auth" hidden>
-  <h2 id="authH">Zaloguj się</h2>
-  <p class="hint" id="authHint">Wpisz swój login i hasło — dane dziecka pojawią się same, na każdym urządzeniu.</p>
-  <div class="tabs">
-    <button type="button" class="on" id="tLogin">Logowanie</button>
-    <button type="button" id="tReg">Nowe konto</button>
-  </div>
+  <h2>Zaloguj się</h2>
+  <p class="hint">Pierwszy raz? Wpisz e-mail i wymyśl hasło — konto utworzy się samo.</p>
   <form id="af" novalidate>
-    <label for="lu">Login</label><input id="lu" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="np. anna.kowalska">
+    <label for="lu">E-mail</label><input id="lu" type="email" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="np. anna.kowalska@gmail.com">
     <label for="lp">Hasło</label><input id="lp" type="password" autocomplete="current-password" placeholder="min. 6 znaków">
-    <div id="lp2w" hidden><label for="lp2">Powtórz hasło</label><input id="lp2" type="password" autocomplete="new-password"></div>
     <p class="err" id="aerr"></p>
     <button class="primary wide" type="submit" id="aBtn">Zaloguj się</button>
   </form>
@@ -235,7 +238,7 @@ let vy=today.getFullYear(),vm=today.getMonth(),rs=null,re=null;
 const TKEY='obiady-token',CKEY='obiady-cache';
 let token=null,login=null;
 try{token=localStorage.getItem(TKEY)}catch(e){}
-const ERR={login_format:'Login: 3–30 znaków — małe litery, cyfry, kropka, myślnik lub podkreślnik.',pw_short:'Hasło musi mieć min. 6 znaków.',taken:'Ten login jest już zajęty — wybierz inny.',bad_login:'Nieprawidłowy login lub hasło.',net:'Brak połączenia z serwerem. Spróbuj ponownie.'};
+const ERR={login_format:'Login: e-mail albo 3–60 znaków (litery, cyfry, kropka, myślnik).',pw_short:'Hasło musi mieć min. 6 znaków.',taken:'Ten login jest już zajęty — wybierz inny.',bad_login:'Złe hasło do tego e-maila.',net:'Brak połączenia z serwerem. Spróbuj ponownie.'};
 const msg=e=>ERR[e.code]||ERR.net;
 async function api(action,payload={}){
   let r,j={};
@@ -255,7 +258,7 @@ function signedIn(j){
 function signedOut(){
   token=null;login=null;data=null;hist=[];
   try{localStorage.removeItem(TKEY);localStorage.removeItem(CKEY)}catch(e){}
-  $('#acct').hidden=true;setMode('login');show('auth');
+  $('#acct').hidden=true;$('#aerr').textContent='';show('auth');
 }
 function pushHist(what){
   hist.unshift({what,at:Date.now()});hist=hist.slice(0,30);drawHist();cache();
@@ -263,27 +266,14 @@ function pushHist(what){
 }
 function clearHist(){hist=[];drawHist();cache();api('clearHist').catch(()=>{})}
 
-let mode='login';
-function setMode(m){
-  mode=m;$('#tLogin').classList.toggle('on',m==='login');$('#tReg').classList.toggle('on',m==='reg');
-  $('#lp2w').hidden=m!=='reg';
-  $('#authH').textContent=m==='reg'?'Załóż konto':'Zaloguj się';
-  $('#aBtn').textContent=m==='reg'?'Załóż konto':'Zaloguj się';
-  $('#authHint').textContent=m==='reg'?'Wymyśl login i hasło. Zapisz je — będą potrzebne na innym telefonie lub komputerze.':'Wpisz swój login i hasło — dane dziecka pojawią się same, na każdym urządzeniu.';
-  $('#lp').autocomplete=m==='reg'?'new-password':'current-password';
-  $('#aerr').textContent='';
-}
-$('#tLogin').addEventListener('click',()=>setMode('login'));
-$('#tReg').addEventListener('click',()=>setMode('reg'));
 $('#af').addEventListener('submit',async e=>{
   e.preventDefault();
   const u=$('#lu').value.trim().toLowerCase(),p=$('#lp').value;let er='';
-  if(!/^[a-z0-9._-]{3,30}$/.test(u))er=ERR.login_format;
+  if(!okMail(u))er='Wpisz poprawny e-mail.';
   else if(p.length<6)er=ERR.pw_short;
-  else if(mode==='reg'&&p!==$('#lp2').value)er='Hasła nie są takie same.';
   $('#aerr').textContent=er;if(er)return;
   $('#aBtn').disabled=true;
-  try{signedIn(await api(mode==='reg'?'register':'login',{login:u,password:p}));$('#lp').value='';$('#lp2').value=''}
+  try{signedIn(await api('auth',{login:u,password:p}));$('#lp').value=''}
   catch(err){$('#aerr').textContent=msg(err)}
   $('#aBtn').disabled=false;
 });
@@ -415,6 +405,20 @@ $('#cp').addEventListener('click',async e=>{
   try{await navigator.clipboard.writeText(b.dataset.txt);b.textContent='Skopiowano ✓'}
   catch(err){b.textContent='Nie udało się — zaznacz tekst ręcznie'}
 });
+
+/* ---------- aplikacja (instalacja) ---------- */
+{
+  const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+  let deferred=null;
+  addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;if(!standalone)$('#inst').hidden=false});
+  $('#instBtn').addEventListener('click',async()=>{if(!deferred)return;deferred.prompt();try{await deferred.userChoice}catch(e){}deferred=null;$('#inst').hidden=true});
+  addEventListener('appinstalled',()=>$('#inst').hidden=true);
+  if(!standalone&&/iphone|ipad|ipod/i.test(navigator.userAgent)){
+    $('#inst').hidden=false;$('#instBtn').hidden=true;
+    $('#instTxt').textContent='Zainstaluj aplikację: w Safari kliknij „Udostępnij”, potem „Do ekranu początkowego”.';
+  }
+  try{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+}
 
 /* ---------- start ---------- */
 if(!token){signedOut()}

@@ -61,6 +61,24 @@ export default async (req) => {
   const action = body.action;
 
   // --- rejestracja i logowanie ---
+  // --- jeden ekran: jeśli konta nie ma, tworzy je; jeśli jest, sprawdza hasło ---
+  if (action === "auth") {
+    const login = String(body.login || "").trim().toLowerCase();
+    const pw = String(body.password || "");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(login) || login.length > 120) return json({ error: "login_format" }, 400);
+    if (pw.length < 6 || pw.length > 200) return json({ error: "pw_short" }, 400);
+    const key = `user:${login}`;
+    const user = await store.get(key, { type: "json" });
+    if (!user) {
+      const salt = crypto.randomBytes(16).toString("hex");
+      await store.setJSON(key, { salt, hash: hashPw(pw, salt), profile: null, hist: [], created: Date.now() });
+      return json({ token: makeToken(secret, login), login, profile: null, hist: [], created: true });
+    }
+    const ok = crypto.timingSafeEqual(Buffer.from(hashPw(pw, user.salt), "hex"), Buffer.from(user.hash, "hex"));
+    if (!ok) { await wait(500); return json({ error: "bad_login" }, 401); }
+    return json({ token: makeToken(secret, login), login, profile: user.profile, hist: user.hist || [] });
+  }
+
   if (action === "register" || action === "login") {
     const login = String(body.login || "").trim().toLowerCase();
     const pw = String(body.password || "");
